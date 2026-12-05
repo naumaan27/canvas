@@ -376,9 +376,23 @@ export function drawShape(ctx, shape, opts) {
         traceSmooth(ctx, flat)
         ctx.stroke()
         ctx.setLineDash([])
-      } else {
+      } else if (p.isPen) {
+        // Pressure-sensitive stylus input keeps the natural ink outline.
         ctx.fillStyle = col.stroke
         ctx.fill(drawPath(shape))
+      } else {
+        // Desktop mouse input has no pressure sensor. Draw the configured
+        // width directly so each size preset maps to a predictable pixel
+        // width instead of passing through the pressure-outline algorithm.
+        ctx.strokeStyle = col.stroke
+        ctx.lineWidth = SIZES[p.size] || SIZES.m
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        ctx.beginPath()
+        const flat = []
+        for (let i = 0; i < p.pts.length; i += 3) flat.push(p.pts[i], p.pts[i + 1])
+        traceSmooth(ctx, flat)
+        ctx.stroke()
       }
       break
     }
